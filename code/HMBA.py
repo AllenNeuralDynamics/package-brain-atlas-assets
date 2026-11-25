@@ -345,7 +345,7 @@ def create_all_ccf_annotation_sets(input_dir: Path, results_dir: Path, library, 
             "creation_time": SARM_HOMBA_ANNOTATION_CREATION_TIME,
         },
         {
-            "directory": "riken25_sam_homba_2025",
+            "directory": "riken25_sam_homba_2024",
             "template": template_riken25,
             "version": "2024",
             "name": "hmba-adult-marmoset-samhomba-annotation",

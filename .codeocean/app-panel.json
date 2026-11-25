@@ -13,7 +13,8 @@
 			"default_value": "all",
 			"extra_data": [
 				"all",
-				"hmba"
+				"hmba",
+				"ccfv1"
 			]
 		}
 	],

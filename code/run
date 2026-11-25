@@ -27,6 +27,9 @@ case "$ENTRYPOINT" in
     hmba)
         python -u HMBA.py "$@"
         ;;
+    ccfv1)
+        python -u CCFv1.py "$@"
+        ;;
     *)
         echo "Unknown entrypoint: $ENTRYPOINT" >&2
         echo "Valid entrypoints: all, hmba" >&2
