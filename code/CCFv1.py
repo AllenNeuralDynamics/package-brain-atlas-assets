@@ -12,7 +12,9 @@ from atlas_builder import (
     Template,
     Atlas,
     Terminology,
+    AssetLibrary
 )
+from package_atlases import clear_directory, configure_output_logging
 from atlas_builder.annotation_set import uncompress_annotations_to_zarr
 
 import datetime
@@ -137,7 +139,7 @@ def create_all_ccf_templates(
     library.add(template)
     logging.info(f"Created average_template: {template.name} {template.version}")
 
-    # Write data description for the CCFv3 two-photon average template
+    # Write data description for the CCFv2 two-photon average template
     _write_template_data_description(
         output_dir=template.location(results_dir),
         name=template.name,
@@ -156,7 +158,7 @@ def create_all_ccf_templates(
     library.add(template)
     logging.info(f"Created ara_nissl: {template.name} {template.version}")
 
-    # Write data description for the ARA Nissl (2011) template
+    # Write data description for the ARA Nissl (2008) template
     _write_template_data_description(
         output_dir=template.location(results_dir),
         name=template.name,
@@ -189,7 +191,7 @@ def create_all_ccf_annotation_sets(input_dir, results_dir, library, scales=(10, 
     annotations = [
         {
             "directory": "ccfv2",
-            "template": template_stpt,
+            "template": template_ccfv2,
             "version": "2011",
             "name": "allen-adult-mouse_ccfv2-annotation",
             "summary": CCF2_ANNOTATION_DESCRIPTION,
@@ -203,7 +205,7 @@ def create_all_ccf_annotation_sets(input_dir, results_dir, library, scales=(10, 
             "name": "allen-adult-mouse_ara-annotation",
             "summary": CCF1_ANNOTATION_DESCRIPTION,
             "creation_time": CCF1_ANNOTATION_CREATION_TIME,
-            "terminology": terminology_area,
+            "terminology": terminology_ara,
         },
     ]
 
@@ -227,7 +229,7 @@ def create_all_ccf_annotation_sets(input_dir, results_dir, library, scales=(10, 
         annotation_output_dir = annotation_set.location(results_dir)
         uncompress_annotations_to_zarr(
             input_dir=annotation_output_dir,
-            terminology=terminology,
+            terminology=annotation["terminology"],
             output_dir=annotation_output_dir,
             scales=annotation_set.scales,
         )
@@ -300,13 +302,15 @@ def create_ara_terminology(input_dir, output_dir, library):
     df = pd.read_csv(input_path)
 
     # Create DataFrame with required columns for Terminology
-    name_to_id = df.set_index("name")["informaticsId"].to_dict()
+    name_to_id = df.set_index("StructureName")["informaticsId"].to_dict()
 
     filtered_df = pd.DataFrame(
         {
             "identifier": df["informaticsId"].map(lambda x: f"MBA:{int(x)}"),
             "annotation_value": df["informaticsId"].astype(int),
-            "parent_identifier": "MBA:" + df["ParentStructure"].map(name_to_id).astype("string").fillna("")
+            "parent_identifier": df["ParentStructure"].map(name_to_id).map(
+                lambda x: f"MBA:{int(x)}" if not pd.isna(x) else ""
+            ),
             "name": df["StructureName"],
             "abbreviation": df["Abbreviation"],
             "color_hex_triplet": df.apply(
@@ -359,7 +363,9 @@ def package_ccf(input_dir, output_dir, library, scales=(10, 25, 50, 100)):
     coordinate_space.create_manifest(output_dir)
     library.add(coordinate_space)
 
-    library.get_template("allen-adult-mouse_ara-nissl-template", "2008").coordinate_space = coordinate_space
+    ara_template = library.get_template("allen-adult-mouse_ara-nissl-template", "2008")
+    ara_template.coordinate_space = coordinate_space
+    ara_template.create_manifest(output_dir)  # rewrite so manifest includes coordinate_space
 
     coordinate_space = CoordinateSpace(
         name="allen-adult-mouse-ccf-space",
@@ -368,7 +374,9 @@ def package_ccf(input_dir, output_dir, library, scales=(10, 25, 50, 100)):
     coordinate_space.create_manifest(output_dir)
     library.add(coordinate_space)
 
-    library.get_template("allen-adult-mouse_ccfv2-stpt-template", "2011").coordinate_space = coordinate_space
+    ccfv2_template = library.get_template("allen-adult-mouse_ccfv2-stpt-template", "2011")
+    ccfv2_template.coordinate_space = coordinate_space
+    ccfv2_template.create_manifest(output_dir)  # rewrite so manifest includes coordinate_space
 
     # Create and register annotation sets
     create_all_ccf_annotation_sets(input_dir, output_dir, library, scales=scales)
@@ -406,16 +414,18 @@ def package_ccf(input_dir, output_dir, library, scales=(10, 25, 50, 100)):
         atlas.create_manifest(output_dir)
         library.add(atlas)
 
-    if __name__ == "__main__":
 
-        ccf_dir = Path("/data/allen-mouse-ccf-older")
-        results_dir = Path("/results")
-        configure_output_logging(results_dir)
 
-        # Initialize asset library
-        library = AssetLibrary()
+if __name__ == "__main__":
 
-        # Clear the entire results directory
-        clear_directory(results_dir, keep_files={"output.log"})
+    ccf_dir = Path("/data/allen-mouse-ccf-older")
+    results_dir = Path("/results")
+    configure_output_logging(results_dir)
 
-        package_ccf(ccf_dir, results_dir, library, scales=(25,))
+    # Initialize asset library
+    library = AssetLibrary()
+
+    # Clear the entire results directory
+    clear_directory(results_dir, keep_files={"output.log"})
+
+    package_ccf(ccf_dir, results_dir, library, scales=(25,))
