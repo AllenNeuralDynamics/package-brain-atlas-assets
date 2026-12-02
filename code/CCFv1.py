@@ -418,7 +418,7 @@ def package_ccf(input_dir, output_dir, library, scales=(10, 25, 50, 100)):
 
 if __name__ == "__main__":
 
-    ccf_dir = Path("/data/allen-mouse-ccf-older-versions")
+    ccf_dir = Path("/data/allen-mouse-ccf-older")
     results_dir = Path("/results")
     configure_output_logging(results_dir)
 
