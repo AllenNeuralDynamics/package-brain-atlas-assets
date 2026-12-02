@@ -131,7 +131,7 @@ def create_all_ccf_templates(
 ):
     """Create templates from CCFv1 and v2 atlas data."""
     # Create 2-photon average template
-    average_template_prefix = input_dir / "template" / "ccfv2"
+    average_template_prefix = input_dir / "template" / "ccfv2" / "template"
     template = Template(
         name="allen-adult-mouse_ccfv2-stpt-template", version="2011", scales=scales
     )
@@ -150,7 +150,7 @@ def create_all_ccf_templates(
     )
 
     # Create Nissl reference template
-    ara_nissl_prefix = input_dir / "template" / "ara"
+    ara_nissl_prefix = input_dir / "template" / "ara" / "template"
     template = Template(
         name="allen-adult-mouse_ara-nissl-template", version="2008", scales=scales
     )
@@ -252,7 +252,7 @@ def create_all_ccf_annotation_sets(input_dir, results_dir, library, scales=(10, 
 
 def create_ccfv2_terminology(input_dir, output_dir, library):
     """Create parcellation terminology from CCFv2 terminology sheet."""
-    input_path = input_dir / "terminology" / "ccfv2" / "ccfv2_structures.csv"
+    input_path = input_dir / "terminology" / "ccfv2" / "ccfv2_structures_truncated.csv"
 
     df = pd.read_csv(input_path)
 
@@ -308,7 +308,7 @@ def create_ara_terminology(input_dir, output_dir, library):
         {
             "identifier": df["informaticsId"].map(lambda x: f"MBA:{int(x)}"),
             "annotation_value": df["informaticsId"].astype(int),
-            "parent_identifier": df["ParentStructure"].map(name_to_id).map(
+            "parent_identifier": df["ParentStruct"].map(name_to_id).map(
                 lambda x: f"MBA:{int(x)}" if not pd.isna(x) else ""
             ),
             "name": df["StructureName"],
@@ -418,7 +418,7 @@ def package_ccf(input_dir, output_dir, library, scales=(10, 25, 50, 100)):
 
 if __name__ == "__main__":
 
-    ccf_dir = Path("/data/allen-mouse-ccf-older")
+    ccf_dir = Path("/data/allen-mouse-ccf-older-versions")
     results_dir = Path("/results")
     configure_output_logging(results_dir)
 
