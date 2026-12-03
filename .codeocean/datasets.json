@@ -18,12 +18,12 @@
 			"mount": "smartspim_lca_template"
 		},
 		{
-			"id": "673fe731-3a2b-42eb-b8f7-bde82d79e371",
-			"mount": "ccf_meshes"
+			"id": "54f80b46-7f7a-41a6-ba65-a9f473e49aaa",
+			"mount": "allen-mouse-ccf-older-versions"
 		},
 		{
-			"id": "69059c00-8bd3-4377-9acc-9f93b0510c4b",
-			"mount": "allen-mouse-ccf-older"
+			"id": "673fe731-3a2b-42eb-b8f7-bde82d79e371",
+			"mount": "ccf_meshes"
 		},
 		{
 			"id": "79bf9032-5cff-4038-b2b8-8a24fa098e3b",
